@@ -1,0 +1,43 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --text: light-dark(#1b1b1b, #ececec);
+    --bg: light-dark(#ffffff, #161616);
+  }
+  body {
+    margin: 0 auto;
+    max-width: 44rem;
+    padding: 4rem 1.5rem;
+    font: 1.0625rem/1.6 system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+  }
+  h1, h2 { line-height: 1.2; }
+  a { color: inherit; }
+</style>

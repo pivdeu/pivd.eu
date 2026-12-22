@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+---
+<Base title="PIVD" description="PIVD: selected projects.">
+  <main>
+    <h1>PIVD</h1>
+    {projects.length > 0 && (
+      <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        {projects.map((project) => (
+          <article>
+            <h3>{project.url ? <a href={project.url}>{project.name}</a> : project.name}</h3>
+            <p>{project.summary}</p>
+          </article>
+        ))}
+      </section>
+    )}
+  </main>
+</Base>
