@@ -1,9 +1,9 @@
-// Where a card sits on the board, as [column, row], for each board width.
-// Cells without a card stay empty. Phones ignore this and stack the cards in list order.
+// Where a card sits on the wide boards, as a CSS grid-area: "row / column",
+// optionally followed by "/ span rows / span columns". Cells without a card stay empty.
+// Narrower screens ignore this and fill up in list order: two columns on a portrait tablet, one on a phone.
 interface Place {
-  four: [number, number]; // 4 x 2, laptop
-  three: [number, number]; // 3 x 2, small laptop or landscape tablet
-  two: [number, number]; // 2 x 3, portrait tablet
+  four: string; // 4 x 2, laptop
+  three: string; // 3 x 2, small laptop or landscape tablet
 }
 
 export interface Card {
@@ -19,16 +19,16 @@ export const contact = {
 };
 
 export const cards: Card[] = [
-  { id: 'pivd', place: { four: [1, 1], three: [1, 1], two: [1, 1] } },
+  { id: 'pivd', place: { four: '1 / 1 / span 2 / span 2', three: '1 / 1' } },
   {
     id: 'dodin',
     link: { url: 'https://dodin.app', label: 'Dodin website' },
-    place: { four: [3, 1], three: [3, 1], two: [2, 2] },
+    place: { four: '1 / 3', three: '1 / 2' },
   },
-  { id: 'nescio', place: { four: [4, 2], three: [2, 2], two: [1, 3] } },
+  { id: 'nescio', place: { four: '2 / 4', three: '2 / 3' } },
   {
     id: 'linkedin',
     link: { url: 'https://www.linkedin.com/in/gijspeters', label: 'Gijs Peters on LinkedIn' },
-    place: { four: [1, 2], three: [1, 2], two: [2, 3] },
+    place: { four: '1 / 4', three: '1 / 3' },
   },
 ];

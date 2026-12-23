@@ -3,10 +3,9 @@ import Base from '../layouts/Base.astro';
 import Face from '../components/Face.astro';
 import { cards, type Card } from '../data/cards';
 
-const at = ({ place: { four, three, two } }: Card) =>
-  `--c4:${four[0]};--r4:${four[1]};--c3:${three[0]};--r3:${three[1]};--c2:${two[0]};--r2:${two[1]}`;
+const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
 ---
-<Base title="PIVD" description="PIVD, Peters Interim & Venture Development. Maker of Dodin and Nescio.">
+<Base title="PIVD" description="Maker of Dodin, Nescio, and more.">
   <main>
     {cards.map((card) => (
       <article class:list={['card', card.id]} style={at(card)}>
@@ -61,7 +60,8 @@ const at = ({ place: { four, three, two } }: Card) =>
   }
   .dodin { --deep: #6B1E2E; --on-deep: #FAF8F4; --pale: #FAF8F4; --on-pale: #1C1917; }
   .nescio { --deep: #1B1B1A; --on-deep: #D3D1CC; --pale: #F4F3F0; --on-pale: #232323; }
-  .linkedin { --deep: #0A66C2; --on-deep: #FFFFFF; --pale: #FFFFFF; --on-pale: #0A66C2; }
+  /* Blue and white in both themes: LinkedIn's own look. */
+  .linkedin { --deep: #FFFFFF; --on-deep: #191919; --pale: #FFFFFF; --on-pale: #191919; --accent: #0A66C2; }
 
   .card:is(:hover, .open, :has(:focus-visible)) {
     --bg: light-dark(var(--deep), var(--pale));
@@ -78,23 +78,30 @@ const at = ({ place: { four, three, two } }: Card) =>
     .card { --turn: 0s; }
   }
 
-  /* Wider: a board that fills the screen, with the shape that keeps the cards closest to square. */
+  /* Tablet: two columns without gaps, two rows per screen, more rows when there are more cards. */
   @media (min-width: 600px) {
     main {
       grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(3, minmax(14rem, 33.334svh));
+      /* Never flatter than 4:5 of the width, or the content no longer fits. */
+      grid-auto-rows: minmax(40vw, 50svh);
     }
-    .card { aspect-ratio: auto; grid-area: var(--r2) / var(--c2); }
+    .card { aspect-ratio: auto; }
   }
+  /* Wider: a board of two rows that fills the screen, with room between the cards. */
   @media (min-width: 800px) and (min-aspect-ratio: 6/5) {
     main {
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, minmax(14rem, 50svh));
+      grid-template-rows: repeat(2, minmax(26.7vw, 50svh));
     }
-    .card { grid-area: var(--r3) / var(--c3); }
+    .card { grid-area: var(--three); }
   }
   @media (min-width: 1100px) and (min-aspect-ratio: 8/5) {
-    main { grid-template-columns: repeat(4, 1fr); }
-    .card { grid-area: var(--r4) / var(--c4); }
+    main {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, minmax(20vw, 50svh));
+    }
+    .card { grid-area: var(--four); }
+    /* The logo card is four times as big here; its text should not grow along that much. */
+    .pivd { --text: 0.6; }
   }
 </style>
