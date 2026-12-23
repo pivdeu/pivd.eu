@@ -18,20 +18,54 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
 
 <script>
   // Touch has no hover: the first tap turns a card, the second follows its link.
+  // Phones do fake a hover after a tap, and some never send a click for a light tap. So while someone uses
+  // touch, CSS ignores hover (data-touch) and a tap is read from the pointer itself, not from the click.
+  const root = document.documentElement;
   const cards = document.querySelectorAll('.card');
-  let touch = false;
-  addEventListener('pointerdown', (e) => (touch = e.pointerType === 'touch'), true);
-  addEventListener('click', (e) => {
-    if (!touch || e.detail === 0) return; // mouse, or Enter on the keyboard
-    const card = (e.target as Element).closest('.card');
-    if (card && !card.classList.contains('open')) e.preventDefault();
-    cards.forEach((c) => c.classList.toggle('open', c === card));
+  const cardAt = (e: Event) => (e.target as Element).closest?.('.card') ?? null;
+  const open = (card: Element | null) => cards.forEach((c) => c.classList.toggle('open', c === card));
+  let start: { x: number; y: number } | null = null;
+  let turning = false; // this tap turns the card, so its click must not follow the link
+
+  addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return;
+    turning = false;
+    start = null;
+    if (e.pointerType === 'mouse') return;
+    root.toggleAttribute('data-touch', true);
+    start = { x: e.clientX, y: e.clientY };
+    const card = cardAt(e);
+    turning = card !== null && !card.classList.contains('open');
   }, true);
+  addEventListener('pointerup', (e) => {
+    if (!e.isPrimary || !start) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 12) open(cardAt(e));
+    start = null;
+  }, true);
+  addEventListener('pointercancel', () => (start = null), true); // it became a scroll
+  addEventListener('click', (e) => {
+    if (turning) e.preventDefault();
+    turning = false;
+  }, true);
+
+  // Back to hover and focus as soon as a real mouse or the keyboard is used.
+  const leaveTouch = () => {
+    turning = false;
+    root.removeAttribute('data-touch');
+    open(null);
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && root.hasAttribute('data-touch')) leaveTouch();
+  }, true);
+  addEventListener('keydown', () => root.hasAttribute('data-touch') && leaveTouch(), true);
 </script>
 
 <style>
   /* Phone: one column of square cards. */
-  main { display: grid; }
+  main {
+    display: grid;
+    overflow-anchor: none; /* or the page scrolls along while a card opens */
+  }
 
   .card {
     /* Each product has a deep and a light face. */
@@ -40,12 +74,13 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
     --pale: var(--light);
     --on-pale: var(--ink);
     /* At rest: PIVD colours, same as the board. Turned: the product's face from the other side. */
-    --bg: light-dark(var(--light), var(--ink));
     --fg: light-dark(var(--ink), var(--light));
     --mark: var(--fg);
     --open: 0;
     --rows: 0fr;
     --turn: 0.3s ease;
+    /* Logo and text change colour quickly, halfway through: fading along with the tile would make them vanish for a moment. */
+    --flip: 0.02s linear 0.08s;
 
     container-type: inline-size;
     position: relative;
@@ -55,27 +90,41 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
     justify-content: center;
     aspect-ratio: 1;
     color: var(--fg);
-    background: var(--bg);
-    transition: color var(--turn), background-color var(--turn);
+    background: light-dark(var(--light), var(--ink));
+    isolation: isolate;
+    transition: color var(--flip);
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* The product's colour is a layer that fades in. Don't animate background-color instead:
+     Chromium can flash the old colour for one frame when that ends. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: light-dark(var(--deep), var(--pale));
+    opacity: var(--open);
+    transition: opacity var(--turn);
   }
   .dodin { --deep: #6B1E2E; --on-deep: #FAF8F4; --pale: #FAF8F4; --on-pale: #1C1917; }
   .nescio { --deep: #1B1B1A; --on-deep: #D3D1CC; --pale: #F4F3F0; --on-pale: #232323; }
   /* Blue and white in both themes: LinkedIn's own look. */
   .linkedin { --deep: #FFFFFF; --on-deep: #191919; --pale: #FFFFFF; --on-pale: #191919; --accent: #0A66C2; }
 
-  .card:is(:hover, .open, :has(:focus-visible)) {
-    --bg: light-dark(var(--deep), var(--pale));
+  .card.open,
+  :global(html:not([data-touch])) .card:is(:hover, :has(:focus-visible)) {
     --fg: light-dark(var(--on-deep), var(--on-pale));
     --open: 1;
     --rows: 1fr;
   }
-  .dodin:is(:hover, .open, :has(:focus-visible)) { --mark: light-dark(#FAF8F4, #6B1E2E); }
+  .dodin.open,
+  :global(html:not([data-touch])) .dodin:is(:hover, :has(:focus-visible)) { --mark: light-dark(#FAF8F4, #6B1E2E); }
 
   .cover { position: absolute; inset: 0; }
   .cover:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .card { --turn: 0s; }
+    .card { --turn: 0s; --flip: 0s; }
   }
 
   /* Tablet: two columns without gaps, two rows per screen, more rows when there are more cards. */
