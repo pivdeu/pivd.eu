@@ -6,7 +6,7 @@ import { cards, type Card } from '../data/cards';
 const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
 ---
 <Base title="PIVD" description="Maker of Dodin, Nescio, and more.">
-  <main>
+  <main style={`--lines:${Math.ceil(cards.length / 2)}`}>
     {cards.map((card) => (
       <article class:list={['card', card.id]} style={at(card)}>
         <Face id={card.id} />
@@ -107,6 +107,7 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
     transition: opacity var(--turn);
   }
   .dodin { --deep: #6B1E2E; --on-deep: #FAF8F4; --pale: #FAF8F4; --on-pale: #1C1917; }
+  .aiguille { --deep: #000041; --on-deep: #FFFFFF; --pale: #FFFFFF; --on-pale: #000041; }
   .nescio { --deep: #1B1B1A; --on-deep: #D3D1CC; --pale: #F4F3F0; --on-pale: #232323; }
   /* Blue and white in both themes: LinkedIn's own look. */
   .linkedin { --deep: #FFFFFF; --on-deep: #191919; --pale: #FFFFFF; --on-pale: #191919; --accent: #0A66C2; }
@@ -127,14 +128,15 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
     .card { --turn: 0s; --flip: 0s; }
   }
 
-  /* Tablet: two columns without gaps, two rows per screen, more rows when there are more cards. */
+  /* Tablet: two columns without gaps. With an odd number of cards the logo spans both. */
   @media (min-width: 600px) {
     main {
       grid-template-columns: repeat(2, 1fr);
       /* Never flatter than 4:5 of the width, or the content no longer fits. */
-      grid-auto-rows: minmax(40vw, 50svh);
+      grid-auto-rows: minmax(40vw, calc(100svh / var(--lines)));
     }
     .card { aspect-ratio: auto; }
+    .pivd:nth-last-child(odd) { grid-column: span 2; --logo: 0.55; --text: 0.5; }
   }
   /* Wider: a board of two rows that fills the screen, with room between the cards. */
   @media (min-width: 800px) and (min-aspect-ratio: 6/5) {
@@ -143,6 +145,7 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
       grid-template-rows: repeat(2, minmax(26.7vw, 50svh));
     }
     .card { grid-area: var(--three); }
+    .card.pivd { grid-area: var(--three); --logo: 1; --text: 1; }
   }
   @media (min-width: 1100px) and (min-aspect-ratio: 8/5) {
     main {
@@ -151,6 +154,6 @@ const at = ({ place }: Card) => `--four:${place.four};--three:${place.three}`;
     }
     .card { grid-area: var(--four); }
     /* The logo card is four times as big here; its text should not grow along that much. */
-    .pivd { --text: 0.6; }
+    .card.pivd { grid-area: var(--four); --text: 0.6; }
   }
 </style>
