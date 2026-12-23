@@ -15,6 +15,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#F8F8F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0C0E1A" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -25,19 +27,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    src: url('../assets/fonts/CormorantGaramond-Italic.woff') format('woff');
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    src: url('../assets/fonts/CormorantGaramond-Regular.woff') format('woff');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Outfit';
+    src: url('../assets/fonts/Outfit-Regular.woff') format('woff');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'iA Writer Quattro';
+    src: url('../assets/fonts/iAWriterQuattroS-Regular.woff2') format('woff2');
+    font-display: swap;
+  }
   :root {
+    /* Follows the computer's theme; light when there is no preference. */
     color-scheme: light dark;
-    --text: light-dark(#1b1b1b, #ececec);
-    --bg: light-dark(#ffffff, #161616);
+    --ink: #0C0E1A;
+    --light: #F8F8F5;
+    --orange: #EC6611;
   }
-  body {
-    margin: 0 auto;
-    max-width: 44rem;
-    padding: 4rem 1.5rem;
-    font: 1.0625rem/1.6 system-ui, sans-serif;
-    color: var(--text);
-    background: var(--bg);
-  }
-  h1, h2 { line-height: 1.2; }
-  a { color: inherit; }
+  body { margin: 0; background: light-dark(var(--light), var(--ink)); }
 </style>

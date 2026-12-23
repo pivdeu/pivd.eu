@@ -1,20 +1,100 @@
 ---
 import Base from '../layouts/Base.astro';
-import { projects } from '../data/projects';
+import Face from '../components/Face.astro';
+import { cards, type Card } from '../data/cards';
+
+const at = ({ place: { four, three, two } }: Card) =>
+  `--c4:${four[0]};--r4:${four[1]};--c3:${three[0]};--r3:${three[1]};--c2:${two[0]};--r2:${two[1]}`;
 ---
-<Base title="PIVD" description="PIVD: selected projects.">
+<Base title="PIVD" description="PIVD, Peters Interim & Venture Development. Maker of Dodin and Nescio.">
   <main>
-    <h1>PIVD</h1>
-    {projects.length > 0 && (
-      <section aria-labelledby="projects">
-        <h2 id="projects">Projects</h2>
-        {projects.map((project) => (
-          <article>
-            <h3>{project.url ? <a href={project.url}>{project.name}</a> : project.name}</h3>
-            <p>{project.summary}</p>
-          </article>
-        ))}
-      </section>
-    )}
+    {cards.map((card) => (
+      <article class:list={['card', card.id]} style={at(card)}>
+        <Face id={card.id} />
+        {card.link && <a class="cover" href={card.link.url} aria-label={card.link.label} />}
+      </article>
+    ))}
   </main>
 </Base>
+
+<script>
+  // Touch has no hover: the first tap turns a card, the second follows its link.
+  const cards = document.querySelectorAll('.card');
+  let touch = false;
+  addEventListener('pointerdown', (e) => (touch = e.pointerType === 'touch'), true);
+  addEventListener('click', (e) => {
+    if (!touch || e.detail === 0) return; // mouse, or Enter on the keyboard
+    const card = (e.target as Element).closest('.card');
+    if (card && !card.classList.contains('open')) e.preventDefault();
+    cards.forEach((c) => c.classList.toggle('open', c === card));
+  }, true);
+</script>
+
+<style>
+  /* Phone: one column of square cards. */
+  main { display: grid; }
+
+  .card {
+    /* Each product has a deep and a light face. */
+    --deep: var(--ink);
+    --on-deep: var(--light);
+    --pale: var(--light);
+    --on-pale: var(--ink);
+    /* At rest: PIVD colours, same as the board. Turned: the product's face from the other side. */
+    --bg: light-dark(var(--light), var(--ink));
+    --fg: light-dark(var(--ink), var(--light));
+    --mark: var(--fg);
+    --open: 0;
+    --rows: 0fr;
+    --turn: 0.3s ease;
+
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    color: var(--fg);
+    background: var(--bg);
+    transition: color var(--turn), background-color var(--turn);
+  }
+  .dodin { --deep: #6B1E2E; --on-deep: #FAF8F4; --pale: #FAF8F4; --on-pale: #1C1917; }
+  .nescio { --deep: #1B1B1A; --on-deep: #D3D1CC; --pale: #F4F3F0; --on-pale: #232323; }
+  .linkedin { --deep: #0A66C2; --on-deep: #FFFFFF; --pale: #FFFFFF; --on-pale: #0A66C2; }
+
+  .card:is(:hover, .open, :has(:focus-visible)) {
+    --bg: light-dark(var(--deep), var(--pale));
+    --fg: light-dark(var(--on-deep), var(--on-pale));
+    --open: 1;
+    --rows: 1fr;
+  }
+  .dodin:is(:hover, .open, :has(:focus-visible)) { --mark: light-dark(#FAF8F4, #6B1E2E); }
+
+  .cover { position: absolute; inset: 0; }
+  .cover:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { --turn: 0s; }
+  }
+
+  /* Wider: a board that fills the screen, with the shape that keeps the cards closest to square. */
+  @media (min-width: 600px) {
+    main {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, minmax(14rem, 33.334svh));
+    }
+    .card { aspect-ratio: auto; grid-area: var(--r2) / var(--c2); }
+  }
+  @media (min-width: 800px) and (min-aspect-ratio: 6/5) {
+    main {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, minmax(14rem, 50svh));
+    }
+    .card { grid-area: var(--r3) / var(--c3); }
+  }
+  @media (min-width: 1100px) and (min-aspect-ratio: 8/5) {
+    main { grid-template-columns: repeat(4, 1fr); }
+    .card { grid-area: var(--r4) / var(--c4); }
+  }
+</style>
