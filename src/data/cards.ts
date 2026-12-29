@@ -31,7 +31,11 @@ export const cards: Card[] = [
     link: { url: 'https://aiguille.app', label: 'Aiguille ski app' },
     place: { four: '2 / 3', three: '2 / 2' },
   },
-  { id: 'nescio', place: { four: '2 / 4', three: '2 / 3' } },
+  {
+    id: 'nescio',
+    link: { url: '/nescio/', label: 'Nescio, a writing app for Mac' },
+    place: { four: '2 / 4', three: '2 / 3' },
+  },
   {
     id: 'linkedin',
     link: { url: 'https://www.linkedin.com/in/gijspeters', label: 'Gijs Peters on LinkedIn' },

@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import hat from '../assets/cards/nescio-hat.webp';
+import light from '../assets/nescio/writing-light.webp';
+import dark from '../assets/nescio/writing-dark.webp';
+import { contact } from '../data/cards';
+import { release } from '../data/nescio';
+---
+<Base title="Nescio, a quiet place to write" description="A focused writing app for fiction and non-fiction, for Macs with Apple silicon.">
+  <main>
+    <header>
+      <span class="hat" aria-hidden="true" style={`--src: url(${hat.src}); --ratio: ${hat.width} / ${hat.height}`} />
+      <h1>Nescio</h1>
+      <p class="tagline">A quiet place to write, for fiction and non-fiction.</p>
+      <a class="download" href={release.url}>Download for Mac</a>
+      <p class="needs">Version {release.version}. For Apple silicon only (M1 or newer); it does not run on Intel Macs.</p>
+    </header>
+
+    <picture>
+      <source srcset={dark.src} media="(prefers-color-scheme: dark)" />
+      <img src={light.src} width={light.width} height={light.height} alt="Nescio with a chapter open, the list of chapters on the left and an editor’s remarks in the margin" />
+    </picture>
+
+    <section>
+      <div>
+        <h2>Your files stay yours</h2>
+        <p>A manuscript is a folder of plain Markdown files. Sync it with anything, open it in anything, and read a whole folder as one continuous story.</p>
+      </div>
+      <div>
+        <h2>An editor, not a ghostwriter</h2>
+        <p>If you want one, an AI editor reads along and leaves remarks and suggestions in the margin. You accept or reject each one. It writes prose only when you ask it for a translation.</p>
+      </div>
+      <div>
+        <h2>With your own AI account</h2>
+        <p>The editor works with your Claude plan or your own API key, and sends text to the provider you choose. Without one, everything else still works.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>To install, open the download and drag Nescio to Applications.</p>
+      <p>Questions? <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+      <p><a href="/">PIVD</a></p>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  /* Nescio's own paper and ink, the same as its card on the board. */
+  :global(body) { background: light-dark(#F4F3F0, #1B1B1A); }
+  main {
+    box-sizing: border-box;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(48px, 9vw, 104px) 24px 56px;
+    color: light-dark(#232323, #D3D1CC);
+    font: 17px/1.6 'iA Writer Quattro', Georgia, serif;
+  }
+  h1, h2, p { margin: 0; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+  header { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hat {
+    width: 132px;
+    aspect-ratio: var(--ratio);
+    background: currentColor;
+    mask: var(--src) center / contain no-repeat;
+  }
+  h1 { margin-top: 20px; font-size: 34px; font-weight: 400; line-height: 1.2; }
+  .tagline { margin-top: 8px; text-wrap: balance; }
+  .download {
+    margin-top: 32px;
+    padding: 12px 26px;
+    border-radius: 8px;
+    background: light-dark(#232323, #D3D1CC);
+    color: light-dark(#F4F3F0, #1B1B1A);
+    text-decoration: none;
+  }
+  .download:hover { background: light-dark(#000000, #FFFFFF); }
+  .needs { max-width: 34em; margin-top: 16px; font-size: 14px; opacity: 0.75; text-wrap: balance; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: clamp(40px, 7vw, 72px) 0;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px light-dark(#0000001f, #ffffff24), 0 18px 50px #00000024;
+  }
+
+  section { display: grid; gap: 32px 40px; }
+  h2 { margin-bottom: 8px; font-size: 17px; font-weight: 400; }
+  section p { font-size: 15px; opacity: 0.8; }
+
+  footer { margin-top: 64px; font-size: 14px; text-align: center; }
+  footer p + p { margin-top: 8px; }
+
+  @media (min-width: 800px) { section { grid-template-columns: repeat(3, 1fr); } }
+</style>
